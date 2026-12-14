@@ -14,7 +14,7 @@ using MarketTip.Core;
 
 namespace MarketTip.Windows;
 
-/// <summary>Fenêtre de réglages : barre de navigation à gauche, pages à droite. Même cadre que les autres plugins.</summary>
+/// <summary>Roue flottante et éditeur de la rubrique sélectionnée.</summary>
 public sealed partial class ConfigWindow : Window, IDisposable
 {
     private enum Page { Home, Inventory, Appearance, About }
@@ -37,6 +37,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
     public void OpenInventory()
     {
         page = Page.Inventory;
+        dial.Open(Array.IndexOf(Sections, page));
         IsOpen = true;
     }
 
@@ -52,9 +53,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
                ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoCollapse)
     {
         this.plugin = plugin;
-        Size = new Vector2(1090, 720);
-        SizeCondition = ImGuiCond.FirstUseEver;
-        SizeConstraints = ExpandedConstraints;
+        SizeCondition = ImGuiCond.Always;
 
         // Vraies polices de grande taille (au lieu d'agrandir le texte, ce qui le rend flou).
         var atlas = Plugin.PluginInterface.UiBuilder.FontAtlas;
@@ -72,46 +71,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
 
     // Tailles en pixels "non mis à l'échelle" (Dalamud applique l'échelle de l'interface).
     private const float HeaderHeight = 44f;
-    private static readonly WindowSizeConstraints ExpandedConstraints = new()
-    {
-        MinimumSize = new Vector2(860, 600),
-        MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
-    };
-    private static readonly WindowSizeConstraints CollapsedConstraints = new()
-    {
-        MinimumSize = new Vector2(780, HeaderHeight),
-        MaximumSize = new Vector2(float.MaxValue, HeaderHeight),
-    };
-    private static readonly WindowSizeConstraints FoldingConstraints = new()
-    {
-        MinimumSize = new Vector2(780, HeaderHeight),
-        MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
-    };
 
-    // Fenêtre repliée : seul l'en-tête reste visible.
-    private bool collapsed;
-    private float expandedHeight;
-    private Vector2 lastSize;
-
-    private void ToggleWindowCollapsed()
-    {
-        if (folding)
-            return;
-
-        if (!collapsed)
-        {
-            expandedHeight = lastSize.Y;
-            collapsed = true;
-            StartFold(lastSize.Y, HeaderHeight * S);
-        }
-        else
-        {
-            collapsed = false;
-            StartFold(lastSize.Y, Math.Max(expandedHeight, 560f * S));
-        }
-    }
-
-    // --- Enregistrement différé des réglages
     private bool savePending;
 
     /// <summary>Demande l'enregistrement des réglages : il est fait dès que plus rien n'est en cours de modification.</summary>
@@ -127,6 +87,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
 
     public override void OnClose()
     {
+        dial.Reset();
         FlushSave();
     }
 
@@ -144,14 +105,14 @@ public sealed partial class ConfigWindow : Window, IDisposable
 
     public override void PreDraw()
     {
+        Size = new Vector2(Powerl3ss.Settings.SettingsDial.Diameter(S));
+        Flags = dial.Prepare(S);
         windowStyle = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, Vector2.Zero)
                             .Push(ImGuiStyleVar.WindowRounding, 22f * S)
                             .Push(ImGuiStyleVar.WindowBorderSize, 1f);
         windowColors = ImRaii.PushColor(ImGuiCol.WindowBg, WindowBg with { W = Math.Clamp(Cfg.SettingsOpacity, 0f, 1f) })
                              .Push(ImGuiCol.Border, Line);
 
-        // Repli / dépli animé de la fenêtre.
-        ApplyFoldAnimation();
     }
 
     public override void PostDraw()
@@ -199,64 +160,9 @@ public sealed partial class ConfigWindow : Window, IDisposable
                                  .Push(ImGuiCol.ScrollbarGrabActive, AccentBorder)
                                  .Push(ImGuiCol.Separator, Line);
 
-        var size = ImGui.GetWindowSize();
-        lastSize = size;
-        var origin = ImGui.GetWindowPos();
-        var margin = PanelGap;
-        var sidebarW = Math.Clamp(size.X - 650f * S, 216f * S, 398f * S);
-        var drawList = ImGui.GetWindowDrawList();
-
-        DrawAnimatedBackground(origin, size);
-
-        // La barre latérale est un panneau à part, posé sur le fond comme les autres.
-        var sidebarMin = origin + new Vector2(margin, margin);
-        var sidebarMax = origin + new Vector2(margin + sidebarW, size.Y - margin);
-        drawList.AddRectFilled(sidebarMin, sidebarMax, Col(CardBg), PanelRounding);
-        drawList.AddRect(sidebarMin, sidebarMax, Col(Line), PanelRounding);
-        DrawSidebar(sidebarMin, sidebarMax);
-
-        // Les pages défilent entre les mêmes marges que la barre latérale : leurs panneaux s'alignent sur elle en haut
-        // et en bas.
-        var pageX = margin + sidebarW;
-        ImGui.SetCursorPos(new Vector2(pageX, margin));
-        var noPadding = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, Vector2.Zero);
-        using (var child = ImRaii.Child("##page", new Vector2(size.X - pageX, size.Y - margin * 2f), false))
-        {
-            noPadding.Dispose();
-            if (child.Success)
-                DrawPage();
-        }
-    }
-
-    private void DrawSidebar(Vector2 min, Vector2 max)
-    {
-        var pad = 14f * S;
-        var origin = ImGui.GetWindowPos();
-        var drawList = ImGui.GetWindowDrawList();
-        var width = max.X - min.X - pad * 2;
-        var x = min.X - origin.X + pad;
-        var y = min.Y - origin.Y + pad + 4f * S;
-
-        // Le logo, le nom, et la croix pour fermer.
-        var logoSize = 30f * S;
-        ImGui.SetCursorPos(new Vector2(x, y));
-        DrawLogo(logoSize);
-        using (titleFont.Push())
-        {
-            ImGui.SetCursorPos(new Vector2(x + logoSize + 10f * S, y + MathF.Round((logoSize - ImGui.GetTextLineHeight()) / 2f)));
-            ImGui.TextUnformatted("MarketTip");
-        }
-
-        ImGui.SetCursorPos(new Vector2(x + width - FrameH, y + (logoSize - FrameH) / 2f));
-        if (IconButton("##close", FontAwesomeIcon.Times))
+        if (!dial.Draw("MarketTip", Array.IndexOf(Sections, page), S, Accent,
+                       i => page = Sections[i], DrawPage, DrawAnimatedBackground))
             IsOpen = false;
-
-        var body = min + new Vector2(pad, logoSize + pad * 2f + 10f * S);
-        var end = max - new Vector2(pad);
-        if (end.Y - body.Y < Sections.Length * 32f * S) return;
-        drawList.AddLine(body - new Vector2(0, 8f * S), new Vector2(end.X, body.Y - 8f * S), Col(Line));
-        var index = Array.IndexOf(Sections, page);
-        page = Sections[dial.Draw(body, end, Math.Max(0, index), S, Accent)];
     }
 
     private void DrawLogo(float size)
