@@ -20,7 +20,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
     private enum Page { Home, Inventory, Appearance, About }
 
     private static readonly Page[] Sections = { Page.Home, Page.Inventory, Page.Appearance, Page.About };
-    private readonly Powerl3ss.Settings.SettingsDial dial = new(
+    private readonly Powerl3ss.Settings.SettingsDial dial = new(Plugin.PluginInterface.UiBuilder.FontAtlas,
         (FontAwesomeIcon.Coins, "Prix affichés"),
         (FontAwesomeIcon.BoxOpen, "Inventaire"),
         (FontAwesomeIcon.Palette, "Fenêtre"),
@@ -94,6 +94,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
     public void Dispose()
     {
         FlushSave();
+        dial.Dispose();
         titleFont.Dispose();
         heroFont.Dispose();
         numberFont.Dispose();
