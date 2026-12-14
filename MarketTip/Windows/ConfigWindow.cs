@@ -58,16 +58,10 @@ public sealed partial class ConfigWindow : Window, IDisposable
         // Vraies polices de grande taille (au lieu d'agrandir le texte, ce qui le rend flou).
         var atlas = Plugin.PluginInterface.UiBuilder.FontAtlas;
         // La police par défaut est dessinée à des tailles fixes : toute autre taille est étirée et devient floue.
-        // 14 et 18 points (soit 18,67 et 24 pixels) sont des tailles exactes.
-        titleFont = atlas.NewDelegateFontHandle(e => e.OnPreBuild(tk => tk.AddDalamudDefaultFont(14f * 4f / 3f)));
         heroFont = atlas.NewDelegateFontHandle(e => e.OnPreBuild(tk => tk.AddDalamudDefaultFont(24f)));
-        // 36 points (48 pixels) : les grands chiffres de l'accueil.
-        numberFont = atlas.NewDelegateFontHandle(e => e.OnPreBuild(tk => tk.AddDalamudDefaultFont(36f * 4f / 3f)));
     }
 
-    private readonly IFontHandle titleFont;
     private readonly IFontHandle heroFont;
-    private readonly IFontHandle numberFont;
 
     // Tailles en pixels "non mis à l'échelle" (Dalamud applique l'échelle de l'interface).
     private const float HeaderHeight = 44f;
@@ -95,9 +89,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
     {
         FlushSave();
         dial.Dispose();
-        titleFont.Dispose();
         heroFont.Dispose();
-        numberFont.Dispose();
         if (logoTask is { IsCompletedSuccessfully: true })
             logoTask.Result?.Dispose();
     }
@@ -109,7 +101,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
         Size = new Vector2(Powerl3ss.Settings.SettingsDial.Diameter(S));
         Flags = dial.Prepare(S);
         windowStyle = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, Vector2.Zero)
-                            .Push(ImGuiStyleVar.WindowRounding, 22f * S)
+                            .Push(ImGuiStyleVar.WindowRounding, 12f * S)
                             .Push(ImGuiStyleVar.WindowBorderSize, 1f);
         windowColors = ImRaii.PushColor(ImGuiCol.WindowBg, WindowBg with { W = Math.Clamp(Cfg.SettingsOpacity, 0f, 1f) })
                              .Push(ImGuiCol.Border, Line);
@@ -131,13 +123,13 @@ public sealed partial class ConfigWindow : Window, IDisposable
 
     public override void Draw()
     {
-        using var style = ImRaii.PushStyle(ImGuiStyleVar.FrameRounding, 10f * S)
-                                .Push(ImGuiStyleVar.GrabRounding, 10f * S)
-                                .Push(ImGuiStyleVar.PopupRounding, 10f * S)
+        using var style = ImRaii.PushStyle(ImGuiStyleVar.FrameRounding, 7f * S)
+                                .Push(ImGuiStyleVar.GrabRounding, 7f * S)
+                                .Push(ImGuiStyleVar.PopupRounding, 8f * S)
                                 .Push(ImGuiStyleVar.ScrollbarRounding, 8f * S)
-                                .Push(ImGuiStyleVar.ScrollbarSize, 10f * S)
-                                .Push(ImGuiStyleVar.FramePadding, new Vector2(10f, 6f) * S)
-                                .Push(ImGuiStyleVar.ItemSpacing, new Vector2(10f, 8f) * S)
+                                .Push(ImGuiStyleVar.ScrollbarSize, 8f * S)
+                                .Push(ImGuiStyleVar.FramePadding, new Vector2(9f, 5f) * S)
+                                .Push(ImGuiStyleVar.ItemSpacing, new Vector2(8f, 8f) * S)
                                 .Push(ImGuiStyleVar.WindowPadding, new Vector2(10f, 10f) * S);
         using var colors = ImRaii.PushColor(ImGuiCol.Text, TextMain)
                                  .Push(ImGuiCol.TextDisabled, TextDim)
@@ -152,9 +144,9 @@ public sealed partial class ConfigWindow : Window, IDisposable
                                  .Push(ImGuiCol.HeaderHovered, AccentSoft)
                                  .Push(ImGuiCol.HeaderActive, AccentBorder)
                                  .Push(ImGuiCol.CheckMark, Accent)
-                                 .Push(ImGuiCol.SliderGrab, Accent)
-                                 .Push(ImGuiCol.SliderGrabActive, Vector4.Lerp(Accent, White, 0.2f))
-                                 .Push(ImGuiCol.PopupBg, new Vector4(0.110f, 0.106f, 0.129f, 0.99f))
+                                 .Push(ImGuiCol.SliderGrab, TextMain)
+                                 .Push(ImGuiCol.SliderGrabActive, White)
+                                 .Push(ImGuiCol.PopupBg, new Vector4(0.09f, 0.10f, 0.13f, 0.98f))
                                  .Push(ImGuiCol.ScrollbarBg, Vector4.Zero)
                                  .Push(ImGuiCol.ScrollbarGrab, new Vector4(1f, 1f, 1f, 0.12f))
                                  .Push(ImGuiCol.ScrollbarGrabHovered, new Vector4(1f, 1f, 1f, 0.20f))
@@ -204,9 +196,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
     private void DrawPage()
     {
         var pad = PanelGap;
-        // La barre de défilement passe dans la marge de droite.
-        pageWidth = ImGui.GetContentRegionAvail().X - pad - ImGui.GetStyle().ScrollbarSize;
-        cardInner = pageWidth;
+        pageWidth = ImGui.GetContentRegionAvail().X - 2f * pad;
 
         // Transition : la nouvelle page apparaît en fondu en remontant légèrement.
         var pageBefore = lastPage;
@@ -215,7 +205,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
             ImGui.SetScrollY(0);
         using var fade = ImRaii.PushStyle(ImGuiStyleVar.Alpha, Math.Max(0.02f, appear) * ImGui.GetStyle().Alpha);
 
-        ImGui.SetCursorPos(new Vector2(pad, (1f - appear) * 16f * S));
+        ImGui.SetCursorPos(new Vector2(pad, (6f + (1f - appear) * 12f) * S));
         ImGui.BeginGroup();
         switch (page)
         {

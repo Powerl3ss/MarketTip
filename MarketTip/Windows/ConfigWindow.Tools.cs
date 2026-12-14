@@ -62,17 +62,17 @@ public sealed partial class ConfigWindow
 
         rows.Sort((a, b) => b.Total.CompareTo(a.Total));
 
-        Card(() =>
+        SectionTitle("Valeur des sacs");
+        Block(() =>
         {
-            using (heroFont.Push())
-                ImGui.TextUnformatted($"{TooltipText.Number(total)} gils");
+            ImGui.TextUnformatted($"{TooltipText.Number(total)} gils");
             TextDimmed($"Valeur estimée des {rows.Count} objets vendables de tes sacs, au prix le plus bas sur {ReferenceWorldName}. Tout vendre d'un coup ferait baisser les prix.");
             if (pending > 0)
                 TextDimmed($"Recherche des prix en cours ({pending} objets)...");
-        }, glow: true);
+        });
 
-        SectionTitle("Ce qui vaut le plus", FontAwesomeIcon.Coins);
-        Card(() =>
+        SectionTitle("Ce qui vaut le plus");
+        Block(() =>
         {
             if (rows.Count == 0)
             {
@@ -90,7 +90,7 @@ public sealed partial class ConfigWindow
                 // Le total de la ligne, aligné à droite du panneau.
                 var text = TooltipText.Gil(row.Total);
                 ImGui.SameLine();
-                ImGui.SetCursorPosX(left + cardInner - ImGui.CalcTextSize(text).X);
+                ImGui.SetCursorPosX(left + pageWidth - ImGui.CalcTextSize(text).X);
                 ImGui.TextColored(PreviewHighlight, text);
             }
 

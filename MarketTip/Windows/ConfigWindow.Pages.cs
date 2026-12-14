@@ -20,8 +20,6 @@ public sealed partial class ConfigWindow
     // L'objet d'exemple : racheté 40 gils par le marchand.
     private static readonly ItemContext PreviewContext = new() { VendorPrice = 40 };
 
-    private bool previewHq;
-
     // Espace en plus avant le conseil du marchand, comme dans l'infobulle du jeu.
     private static float ParagraphGap => 5f * S;
 
@@ -31,11 +29,12 @@ public sealed partial class ConfigWindow
     {
         var changed = false;
 
-        Card(() =>
+        SectionTitle("Prix dans les infobulles");
+        Block(() =>
         {
             changed |= ToggleRow("Afficher les prix dans les infobulles", "Raccourci : /markettip", Cfg.Enabled, v => Cfg.Enabled = v);
             DrawStatusRow();
-        }, glow: true);
+        });
 
         // Les vrais noms du monde, du centre de données et de la région quand ils sont connus.
         var worldId = plugin.Lookup.WorldId;
@@ -43,18 +42,18 @@ public sealed partial class ConfigWindow
         var datacenter = Or(plugin.Universalis.DatacenterName(worldId), "Centre de données");
         var region = Or(plugin.Universalis.RegionName(worldId), "Région");
 
-        SectionTitle("Aperçu", FontAwesomeIcon.Eye);
-        Card(DrawPreview);
+        SectionTitle("Aperçu");
+        Block(DrawPreview);
 
-        SectionTitle("Chercher moins cher", FontAwesomeIcon.Search);
-        Card(() =>
+        SectionTitle("Chercher moins cher");
+        Block(() =>
         {
             var current = (int)Cfg.SearchScope;
             var chosen = Choice("##scope", null, $"Le prix sur {world} est toujours affiché.", new[]
             {
-                ("Non", FontAwesomeIcon.Ban),
-                (datacenter, FontAwesomeIcon.Server),
-                (region, FontAwesomeIcon.Globe),
+                "Non",
+                datacenter,
+                region,
             }, current);
             if (chosen != current)
             {
@@ -63,8 +62,8 @@ public sealed partial class ConfigWindow
             }
         });
 
-        SectionTitle("Afficher aussi", FontAwesomeIcon.ListUl);
-        Card(() =>
+        SectionTitle("Afficher aussi");
+        Block(() =>
         {
             changed |= ToggleRow("Dernière vente", null, Cfg.ShowLastSale, v => Cfg.ShowLastSale = v);
             changed |= ToggleRow("Ventes par jour", null, Cfg.ShowDailySales, v => Cfg.ShowDailySales = v);
@@ -75,8 +74,8 @@ public sealed partial class ConfigWindow
                 var current = Cfg.HighlightHq ? 1 : 0;
                 var chosen = Choice("##highlight", "En jaune", null, new[]
                 {
-                    ("Prix classique", FontAwesomeIcon.Circle),
-                    ("Prix HQ", FontAwesomeIcon.Star),
+                    "Prix classique",
+                    "Prix HQ",
                 }, current);
                 if (chosen != current)
                 {
@@ -94,14 +93,14 @@ public sealed partial class ConfigWindow
     /// Un choix sur toute la largeur du panneau, sous son titre et sa description. À côté du texte, il le
     /// comprimait dans une colonne étroite et ses intitulés se chevauchaient.
     /// </summary>
-    private int Choice(string id, string? title, string? description, (string Label, FontAwesomeIcon Icon)[] items, int current)
+    private int Choice(string id, string? title, string? description, string[] items, int current)
     {
         if (!string.IsNullOrEmpty(title))
             ImGui.TextUnformatted(title);
         if (!string.IsNullOrEmpty(description))
             TextDimmed(description);
         ImGui.Dummy(new Vector2(0f, 2f * S));
-        return Segmented(id, items, current, cardInner);
+        return Segmented(id, items, current, pageWidth);
     }
 
     private void DrawStatusRow()
@@ -127,11 +126,9 @@ public sealed partial class ConfigWindow
 
     private void DrawPreview()
     {
-        var segments = TooltipText.Build(PreviewData(), LookupState.Ready, previewHq, Cfg, DateTime.Now, PreviewContext);
+        var segments = TooltipText.Build(PreviewData(), LookupState.Ready, false, Cfg, DateTime.Now, PreviewContext);
 
         // Un cadre sombre comme l'infobulle du jeu, avec le texte des prix tel qu'il y sera ajouté.
-        // Le panneau autour sépare déjà le dessin en deux calques, et ImGui ne permet pas de le refaire ici :
-        // la hauteur du cadre est donc calculée d'avance pour le dessiner avant le texte.
         var pad = new Vector2(14f, 10f) * S;
         var lineGap = 3f * S;
         // Une première ligne nomme l'objet d'exemple et sa qualité, pour voir ce que le choix du dessous change.
@@ -151,7 +148,7 @@ public sealed partial class ConfigWindow
 
         var drawList = ImGui.GetWindowDrawList();
         var start = ImGui.GetCursorScreenPos();
-        var end = new Vector2(start.X + cardInner, start.Y + height);
+        var end = new Vector2(start.X + pageWidth, start.Y + height);
         drawList.AddRectFilled(start, end, Col(new Vector4(0.05f, 0.05f, 0.06f, 0.92f)), 10f * S);
         drawList.AddRect(start, end, Col(Line), 10f * S);
 
@@ -166,7 +163,7 @@ public sealed partial class ConfigWindow
         ImGui.EndGroup();
 
         ImGui.SetCursorScreenPos(new Vector2(start.X, end.Y));
-        ImGui.Dummy(new Vector2(cardInner, 4f * S));
+        ImGui.Dummy(new Vector2(pageWidth, 4f * S));
     }
 
     private static void DrawSegments(List<Segment> segments)
@@ -260,12 +257,12 @@ public sealed partial class ConfigWindow
     {
         var changed = false;
 
-        SectionTitle("Fenêtre de réglages", FontAwesomeIcon.Palette);
-        Card(() =>
+        SectionTitle("Fenêtre de réglages");
+        Block(() =>
         {
             changed |= ColorRow("Couleur d'accent", null, Cfg.AccentColor, v => Cfg.AccentColor = v);
             changed |= ToggleRow("Fond animé", "Halos lumineux et particules derrière les réglages.", Cfg.AnimatedSettingsBackground, v => Cfg.AnimatedSettingsBackground = v);
-            changed |= SliderRow("Opacité du fond", "Derrière les panneaux. 0 : le jeu se voit entièrement.", Cfg.SettingsOpacity, 0f, 1f, "%.2f", v => Cfg.SettingsOpacity = v);
+            changed |= SliderRow("Opacité du fond", "À zéro, seul le contenu reste visible.", Cfg.SettingsOpacity, 0f, 1f, "%.2f", v => Cfg.SettingsOpacity = v);
         });
 
         if (changed)
@@ -277,7 +274,7 @@ public sealed partial class ConfigWindow
     private void DrawAboutPage()
     {
         var version = Plugin.PluginInterface.Manifest.AssemblyVersion.ToString();
-        Card(() =>
+        Block(() =>
         {
             var start = ImGui.GetCursorPos();
             DrawLogo(64f * S);
@@ -302,8 +299,8 @@ public sealed partial class ConfigWindow
             ImGui.EndGroup();
         });
 
-        SectionTitle("Commandes", FontAwesomeIcon.Terminal);
-        Card(() =>
+        SectionTitle("Commandes");
+        Block(() =>
         {
             CommandRow("/markettip", "Affiche ou masque les prix dans les infobulles");
             CommandRow("/markettip config", "Ouvre ces réglages");
@@ -311,8 +308,8 @@ public sealed partial class ConfigWindow
             CommandRow("/markettip clear", "Vide les prix en mémoire");
         });
 
-        SectionTitle("D'où viennent les prix", FontAwesomeIcon.Database);
-        Card(() =>
+        SectionTitle("D'où viennent les prix");
+        Block(() =>
         {
             TextDimmed("D'Universalis, un site qui rassemble les relevés du marché envoyés par les joueurs. Un prix peut donc dater : l'ancienneté à côté indique le dernier relevé, en orangé au-delà de 3 jours. MarketTip envoie seulement ton monde et les objets dont il cherche le prix.");
             TextDimmed("Ctrl+Maj+U en survolant un objet ouvre sa page Universalis.");
