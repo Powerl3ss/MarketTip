@@ -17,16 +17,13 @@ namespace MarketTip.Windows;
 /// <summary>Roue flottante et éditeur de la rubrique sélectionnée.</summary>
 public sealed partial class ConfigWindow : Window, IDisposable
 {
-    private enum Page { Home, Inventory, Appearance, About }
+    private enum Page { Home, Inventory, Appearance }
 
-    private static readonly Page[] Sections = { Page.Home, Page.Inventory, Page.Appearance, Page.About };
+    private static readonly Page[] Sections = { Page.Home, Page.Inventory, Page.Appearance };
     private readonly Powerl3ss.Settings.SettingsDial dial = new(Plugin.PluginInterface.UiBuilder.FontAtlas,
         (FontAwesomeIcon.Coins, "Prix affichés"),
         (FontAwesomeIcon.BoxOpen, "Inventaire"),
-        (FontAwesomeIcon.Palette, "Fenêtre"),
-        (FontAwesomeIcon.InfoCircle, "À propos"));
-
-    private const string RepoUrl = "https://github.com/Powerl3ss/MarketTip";
+        (FontAwesomeIcon.Palette, "Fenêtre"));
 
     private readonly Plugin plugin;
     private Configuration Cfg => plugin.Configuration;
@@ -45,8 +42,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
     private IDisposable? windowStyle;
     private IDisposable? windowColors;
 
-    private Task<IDalamudTextureWrap?>? logoTask;
-
     public ConfigWindow(Plugin plugin)
         : base("MarketTip | Réglages###MarketTipSettings",
                ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar |
@@ -54,14 +49,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
     {
         this.plugin = plugin;
         SizeCondition = ImGuiCond.Always;
-
-        // Vraies polices de grande taille (au lieu d'agrandir le texte, ce qui le rend flou).
-        var atlas = Plugin.PluginInterface.UiBuilder.FontAtlas;
-        // La police par défaut est dessinée à des tailles fixes : toute autre taille est étirée et devient floue.
-        heroFont = atlas.NewDelegateFontHandle(e => e.OnPreBuild(tk => tk.AddDalamudDefaultFont(24f)));
     }
-
-    private readonly IFontHandle heroFont;
 
     // Tailles en pixels "non mis à l'échelle" (Dalamud applique l'échelle de l'interface).
     private const float HeaderHeight = 44f;
@@ -89,9 +77,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
     {
         FlushSave();
         dial.Dispose();
-        heroFont.Dispose();
-        if (logoTask is { IsCompletedSuccessfully: true })
-            logoTask.Result?.Dispose();
     }
 
     // =================================================================== Cadre
@@ -158,41 +143,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
             IsOpen = false;
     }
 
-    private void DrawLogo(float size)
-    {
-        logoTask ??= LoadLogoAsync();
-        if (logoTask is { IsCompletedSuccessfully: true, Result: { } logo })
-        {
-            ImGui.Image(logo.Handle, new Vector2(size, size));
-            return;
-        }
-
-        // Le temps que le logo charge : pastille avec une icône de graphique.
-        var min = ImGui.GetCursorScreenPos();
-        var max = min + new Vector2(size, size);
-        ImGui.GetWindowDrawList().AddRectFilled(min, max, Col(Accent), 8f * S);
-        DrawIconCentered(FontAwesomeIcon.Coins, min, max, OnAccent);
-        ImGui.Dummy(new Vector2(size, size));
-    }
-
-    private static async Task<IDalamudTextureWrap?> LoadLogoAsync()
-    {
-        try
-        {
-            await using var stream = typeof(ConfigWindow).Assembly.GetManifestResourceStream("MarketTip.icon.png");
-            if (stream == null)
-                return null;
-            using var memory = new MemoryStream();
-            await stream.CopyToAsync(memory);
-            return await Plugin.TextureProvider.CreateFromImageAsync(memory.ToArray());
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.Debug(ex, "Logo introuvable");
-            return null;
-        }
-    }
-
     private void DrawPage()
     {
         var pad = PanelGap;
@@ -212,7 +162,6 @@ public sealed partial class ConfigWindow : Window, IDisposable
             case Page.Home: DrawHomePage(); break;
             case Page.Inventory: DrawInventoryPage(); break;
             case Page.Appearance: DrawAppearancePage(); break;
-            case Page.About: DrawAboutPage(); break;
         }
         // La page s'arrête au bas de son dernier élément, sans marge en plus.
         ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, ImGui.GetItemRectMax().Y));
