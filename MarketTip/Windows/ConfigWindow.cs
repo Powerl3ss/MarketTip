@@ -139,7 +139,7 @@ public sealed partial class ConfigWindow : Window, IDisposable
                                  .Push(ImGuiCol.Separator, Line);
 
         if (!dial.Draw("MarketTip", Array.IndexOf(Sections, page), S, Accent,
-                       i => page = Sections[i], DrawPage, DrawAnimatedBackground))
+                       i => page = Sections[i], DrawPage))
             IsOpen = false;
     }
 

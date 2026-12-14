@@ -40,7 +40,6 @@ public class Configuration : IPluginConfiguration, ITooltipOptions
 
     // --- Fenêtre de réglages ---
     public Vector4 AccentColor { get; set; } = new(0.30f, 0.65f, 1.00f, 1.00f);
-    public bool AnimatedSettingsBackground { get; set; }
     public float SettingsOpacity { get; set; } = 0.97f;
 
     public void Save() => Plugin.PluginInterface.SavePluginConfig(this);
