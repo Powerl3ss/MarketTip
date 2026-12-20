@@ -68,7 +68,7 @@ public sealed class Plugin : IDalamudPlugin
     {
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         // Infobulles des réglages : même style que les autres plugins, avec la couleur d'accent choisie.
-        Tip.AccentProvider = () => Configuration.AccentColor;
+        Tip.Fonts.Init(PluginInterface.UiBuilder.FontAtlas);
 
         Universalis = new UniversalisClient();
         Lookup = new PriceLookup(Universalis);
@@ -102,6 +102,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        Tip.Fonts.Dispose();
         AddonLifecycle.UnregisterListener(AddonEvent.PostRequestedUpdate, new[] { "Inventory", "InventoryLarge", "InventoryExpansion" }, OnBagsUpdated);
         AddonLifecycle.UnregisterListener(AddonEvent.PreSetup, "InventoryBuddy", OnSaddlebagOpened);
         AddonLifecycle.UnregisterListener(AddonEvent.PreSetup, new[] { "InventoryRetainer", "InventoryRetainerLarge" }, OnRetainerOpened);

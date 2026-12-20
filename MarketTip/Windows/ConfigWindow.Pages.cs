@@ -260,7 +260,6 @@ public sealed partial class ConfigWindow
         SectionTitle("Fenêtre de réglages");
         Block(() =>
         {
-            changed |= ColorRow("Couleur d'accent", null, Cfg.AccentColor, v => Cfg.AccentColor = v);
             changed |= SliderRow("Opacité du fond", "À zéro, seul le contenu reste visible.", Cfg.SettingsOpacity, 0f, 1f, "%.2f", v => Cfg.SettingsOpacity = v);
         });
 
