@@ -165,7 +165,7 @@ internal static class Tests
 
     public static void StatusMessages()
     {
-        Equal("Recherche des prix du marché...", Text(null, state: LookupState.Loading));
+        Equal("Recherche des prix du marché…", Text(null, state: LookupState.Loading));
         Equal("Prix du marché indisponibles pour le moment.", Text(null, state: LookupState.Failed));
     }
 

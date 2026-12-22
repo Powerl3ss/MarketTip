@@ -5,8 +5,7 @@
     <!-- Champs du manifeste affichés dans /xlplugins -->
     <Author>Powerl3ss</Author>
     <Name>MarketTip</Name>
-    <!-- Exigée par DalamudPackager, puis vidée par la GitHub Action pour n'afficher que la ligne des commandes. -->
-    <Description>MarketTip</Description>
+    <Description>/markettip affiche ou masque les prix, /markettip config ouvre les réglages. Sous chaque objet : le prix le plus bas sur son monde et ailleurs, la dernière vente et le nombre de ventes par jour. /markettip inv donne la valeur des sacs. Les prix viennent du site Universalis.</Description>
     <Punchline>Les prix du marché dans l'infobulle des objets, en français.</Punchline>
     <RepoUrl>https://github.com/Powerl3ss/MarketTip</RepoUrl>
     <Tags>market;marketboard;price;universalis;tooltip;prix</Tags>

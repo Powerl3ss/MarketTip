@@ -34,7 +34,6 @@ public sealed class Plugin : IDalamudPlugin
 
     private const string CommandName = "/markettip";
     private const string ShortCommandName = "/mtip";
-    private const string ChatPrefix = "[MarketTip] ";
 
     // Inventaires lus pour demander les prix à l'avance.
     private static readonly InventoryType[] BagInventories =
@@ -145,17 +144,21 @@ public sealed class Plugin : IDalamudPlugin
                 Lookup.Clear();
                 Print("Prix en mémoire effacés : ils seront redemandés.");
                 break;
-            default:
+            case "":
+                // Rien ne le montre à l'écran tant qu'aucun objet n'est survolé : la réponse est utile.
                 Configuration.Enabled = !Configuration.Enabled;
                 Configuration.Save();
                 Print(Configuration.Enabled ? "Prix affichés dans les infobulles." : "Prix masqués.");
+                break;
+            default:
+                Common.Unknown(ChatGui, "MarketTip", command, args, "config", "inv", "clear");
                 break;
         }
     }
 
     public void ToggleConfigUi() => configWindow.Toggle();
 
-    public static void Print(string message) => ChatGui.Print(ChatPrefix + message);
+    public static void Print(string message) => Common.Reply(ChatGui, "MarketTip", message);
 
     // ---------------------------------------------------------------- Monde de référence
 

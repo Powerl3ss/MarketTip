@@ -250,7 +250,7 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
         {
             var row = rows[i];
             ImGui.PushID(i);
-            if (Begin(row.Name, detail: $"x{TooltipText.Number(row.Count)} à {TooltipText.Gil(row.Unit)}"))
+            if (Begin(row.Name, "Le nombre d'exemplaires et le prix le plus bas pour un. À droite, la valeur du tout.", detail: $"x{TooltipText.Number(row.Count)} à {TooltipText.Gil(row.Unit)}"))
             {
                 Trail(TooltipText.Gil(row.Total), PreviewHighlight);
                 End();

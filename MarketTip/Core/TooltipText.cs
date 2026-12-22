@@ -141,7 +141,7 @@ public static class TooltipText
 
         if (data == null)
         {
-            output.Add(new(SegmentKind.Dim, "Recherche des prix du marché..."));
+            output.Add(new(SegmentKind.Dim, "Recherche des prix du marché…"));
             return output;
         }
 

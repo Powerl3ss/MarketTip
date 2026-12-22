@@ -29,9 +29,9 @@ Ventes par jour : 6,5
 - **Prix** : l'annonce la moins chère sur ton monde, pour la qualité de l'objet survolé.
 - **Moins cher** : seulement si une annonce est moins chère ailleurs, dans ton centre de données ou dans toute ta région (au choix). Le centre de données est précisé entre parenthèses.
 - **Écart** : « -30 % » à côté du prix trouvé ailleurs.
-- **Prix anciens** : l'ancienneté passe en orangé au-delà de 3 jours.
+- **Prix anciens** : l'ancienneté passe en ambre au-delà de 3 jours.
 - **Marchand** : un conseil quand le marchand en donne autant que le marché, taxe déduite.
-- Les réglages tiennent sur une page : où chercher moins cher, et quatre lignes à afficher ou non (dernière vente, ventes par jour, prix moyen, les deux qualités). Un aperçu montre le résultat.
+- Dans les réglages, l'onglet **Prix** choisit où chercher moins cher et les quatre lignes à afficher ou non (dernière vente, ventes par jour, prix moyen, les deux qualités). L'onglet **Apparence** choisit la qualité mise en ambre. Un aperçu montre le résultat.
 - **Ctrl+Maj+U** en survolant un objet ouvre sa page Universalis.
 
 ## Outil

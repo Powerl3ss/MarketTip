@@ -33,13 +33,9 @@ public class Configuration : IPluginConfiguration, ITooltipOptions
     /// <summary>Ctrl+Maj+U pendant le survol d'un objet ouvre sa page Universalis.</summary>
     public bool UniversalisShortcut => true;
 
-
     // --- Fixes : les prix du monde d'origine, ceux de l'inventaire demandés à l'avance ---
     public bool UseCurrentWorld => false;
     public bool PrefetchInventory => true;
-
-    // --- Fenêtre de réglages ---
-    public Vector4 AccentColor { get; set; } = new(0.30f, 0.65f, 1.00f, 1.00f);
 
     public void Save() => Plugin.PluginInterface.SavePluginConfig(this);
 }
