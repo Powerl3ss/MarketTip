@@ -40,8 +40,8 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
     // ------------------------------------------------------------------ Prix
 
     // Couleur des prix mis en valeur dans l'aperçu, proche de celle du jeu.
-    private static readonly Vector4 PreviewHighlight = new(1f, 0.87f, 0.56f, 1f);
-    private static readonly Vector4 PreviewWarning = new(1f, 0.62f, 0.26f, 1f);
+    private static readonly Vector4 PreviewHighlight = Tip.Amber;
+    private static readonly Vector4 PreviewWarning = Tip.Amber;
 
     // L'objet d'exemple : racheté 40 gils par le marchand.
     private static readonly ItemContext PreviewContext = new() { VendorPrice = 40 };
@@ -73,7 +73,7 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
         Toggle("Ventes par jour", "Pour savoir si l'objet part vite.", Cfg.ShowDailySales, D.ShowDailySales, v => Cfg.ShowDailySales = v);
         Toggle("Prix moyen", "Le prix moyen des ventes récentes.", Cfg.ShowAveragePrice, D.ShowAveragePrice, v => Cfg.ShowAveragePrice = v);
         Toggle("Les deux qualités", "Le prix normal et le prix HQ, côte à côte.", Cfg.ShowBothQualities, D.ShowBothQualities, v => Cfg.ShowBothQualities = v);
-        Choice("En jaune", "La qualité mise en valeur quand les deux sont affichées.", new[] { "Prix normal", "Prix HQ" },
+        Choice("En ambre", "La qualité mise en valeur quand les deux sont affichées.", new[] { "Prix normal", "Prix HQ" },
                Cfg.HighlightHq ? 1 : 0, 0, v => Cfg.HighlightHq = v == 1, Cfg.ShowBothQualities);
 
         Group("Aperçu", "faux prix");

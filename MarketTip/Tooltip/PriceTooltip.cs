@@ -37,9 +37,13 @@ public sealed unsafe class PriceTooltip : IDisposable
     private const uint StyleTextNodeId = 44;
 
     // Couleurs du jeu (feuille UIColor) : mise en valeur et texte grisé.
-    private const ushort HighlightColor = 506;
-    private const ushort DimColor = 20;
-    private const ushort WarningColor = 500;
+    // Les couleurs du thème, écrites directement dans le texte du jeu.
+    private static readonly RawPayload HighlightColor = Push(Windows.Tip.Amber);
+    private static readonly RawPayload DimColor = Push(Windows.Tip.Graphite);
+    private static readonly RawPayload WarningColor = Push(Windows.Tip.Amber);
+    private static readonly RawPayload ColorEnd = new(new Lumina.Text.SeStringBuilder().PopColor().ToArray());
+
+    private static RawPayload Push(Vector4 color) => new(new Lumina.Text.SeStringBuilder().PushColorRgba(color).ToArray());
 
     // Espace laissé sous le texte des prix, avant les raccourcis du bas de l'infobulle.
     private const int BottomGap = 8;
@@ -349,7 +353,7 @@ public sealed unsafe class PriceTooltip : IDisposable
 
         // Un rectangle plein d'un pixel de haut plutôt qu'une ligne : ImGui décale les lignes d'un demi-pixel
         // et les adoucit, ce qui les étalait sur deux rangées floues.
-        var color = ImGui.GetColorU32(new Vector4(0.80f, 0.74f, 0.60f, 0.45f));
+        var color = ImGui.GetColorU32(Windows.Tip.Rule);
         var thickness = MathF.Max(1f, MathF.Round(scale));
         ImGui.GetBackgroundDrawList().AddRectFilled(new Vector2(MathF.Round(left), y), new Vector2(MathF.Round(right), y + thickness), color);
     }
@@ -447,10 +451,10 @@ public sealed unsafe class PriceTooltip : IDisposable
         return new SeString(payloads);
     }
 
-    private static void Colored(List<Payload> payloads, ushort color, string text)
+    private static void Colored(List<Payload> payloads, RawPayload color, string text)
     {
-        payloads.Add(new UIForegroundPayload(color));
+        payloads.Add(color);
         payloads.Add(new TextPayload(text));
-        payloads.Add(new UIForegroundPayload(0));
+        payloads.Add(ColorEnd);
     }
 }

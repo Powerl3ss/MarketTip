@@ -47,7 +47,7 @@ public interface ITooltipOptions
     /// <summary>Les deux qualités, au lieu de la seule qualité survolée.</summary>
     bool ShowBothQualities { get; }
 
-    /// <summary>Avec les deux qualités : le prix HQ en jaune, sinon le prix classique.</summary>
+    /// <summary>Avec les deux qualités : le prix HQ en ambre, sinon le prix classique.</summary>
     bool HighlightHq { get; }
 
     bool ShowAge { get; }
@@ -223,7 +223,7 @@ public static class TooltipText
             // Une seule qualité ici, pour que la ligne reste courte.
             var isHq = hq ? qualities.Hq.HasValue : !qualities.Nq.HasValue;
             Line($"Moins cher sur {place} : ");
-            // Avec les deux qualités, le jaune est réservé à celle choisie, comme sur les autres lignes.
+            // Avec les deux qualités, l'ambre est réservé à celle choisie, comme sur les autres lignes.
             var yellow = !options.ShowBothQualities || isHq == options.HighlightHq;
             output.Add(new(yellow ? SegmentKind.Highlight : SegmentKind.Text, (isHq ? HqIcon.ToString() : string.Empty) + Gil(listing.Price)));
             if (options.ShowSavings && home.HasValue && home.Value.Price > 0)
@@ -259,7 +259,7 @@ public static class TooltipText
 
         private void Line(string text) => output.Add(new(SegmentKind.Text, (output.Count > 0 ? "\n" : string.Empty) + text));
 
-        // Avec les deux qualités, celle choisie dans les réglages est en jaune. Avec une seule, elle l'est toujours.
+        // Avec les deux qualités, celle choisie dans les réglages est en ambre. Avec une seule, elle l'est toujours.
         private void Values<T>(Qualities<T> qualities, Func<T, double> value, Func<double, string> format)
             where T : notnull
         {
