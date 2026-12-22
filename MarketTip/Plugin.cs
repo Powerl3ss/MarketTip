@@ -132,6 +132,8 @@ public sealed class Plugin : IDalamudPlugin
         switch (args.Trim().ToLowerInvariant())
         {
             case "config":
+            case "reglages":
+            case "réglages":
             case "settings":
                 ToggleConfigUi();
                 break;

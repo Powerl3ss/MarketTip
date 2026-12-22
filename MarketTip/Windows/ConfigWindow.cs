@@ -19,7 +19,6 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
     private Configuration Cfg => plugin.Configuration;
 
     protected override IReadOnlyList<string> Tabs { get; } = new[] { "Prix", "Inventaire", "Apparence" };
-    protected override float Opacity => Cfg.SettingsOpacity;
 
     /// <summary>Ouvre la fenêtre sur la valeur de l'inventaire.</summary>
     public void OpenInventory() => OpenAt(1);
@@ -30,10 +29,7 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
         {
             case 0: Prices(); break;
             case 1: Inventory(); break;
-            default:
-                Group("Fenêtre de réglages");
-                Percent("Opacité", "À 0, seul le contenu de cette fenêtre reste visible.", Cfg.SettingsOpacity, D.SettingsOpacity, 0f, 100f, v => Cfg.SettingsOpacity = v);
-                break;
+            default: Look(); break;
         }
     }
 
@@ -73,9 +69,18 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
         Toggle("Ventes par jour", "Pour savoir si l'objet part vite.", Cfg.ShowDailySales, D.ShowDailySales, v => Cfg.ShowDailySales = v);
         Toggle("Prix moyen", "Le prix moyen des ventes récentes.", Cfg.ShowAveragePrice, D.ShowAveragePrice, v => Cfg.ShowAveragePrice = v);
         Toggle("Les deux qualités", "Le prix normal et le prix HQ, côte à côte.", Cfg.ShowBothQualities, D.ShowBothQualities, v => Cfg.ShowBothQualities = v);
-        Choice("En ambre", "La qualité mise en valeur quand les deux sont affichées.", new[] { "Prix normal", "Prix HQ" },
-               Cfg.HighlightHq ? 1 : 0, 0, v => Cfg.HighlightHq = v == 1, Cfg.ShowBothQualities);
 
+        Group("Aperçu", "faux prix");
+        if (Drawing) Preview();
+    }
+
+    // ------------------------------------------------------------------ Apparence
+
+    private void Look()
+    {
+        Group("Prix");
+        Choice("En ambre", "La qualité mise en valeur quand « Les deux qualités » est activé, dans l'onglet Prix.", new[] { "Prix normal", "Prix HQ" },
+               Cfg.HighlightHq ? 1 : 0, 0, v => Cfg.HighlightHq = v == 1, Cfg.ShowBothQualities);
         Group("Aperçu", "faux prix");
         if (Drawing) Preview();
     }
