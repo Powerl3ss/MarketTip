@@ -55,6 +55,10 @@ Le plugin envoie seulement à Universalis le monde de référence et les objets 
 
 `/mtip` fonctionne aussi.
 
+## Thèmes
+
+Réglages → **Apparence** → **Thème** : **Carbone** (sombre, angles droits, ambre) ou **Observatoire** (presque noir, coins arrondis, vert et violet). **Appliquer à** choisit si le thème vaut pour tous les plugins Powerl3ss ou pour celui-ci seulement. Les tailles restent les mêmes.
+
 ## Crédits
 
 Créé par Powerl3ss. Claude, l'IA d'Anthropic, a grandement participé à son développement.
