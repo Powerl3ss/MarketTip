@@ -56,9 +56,6 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
         var failed = lookup.LastAnswer != null && lookup.LastFailed;
         Group("Infobulles", lookup.LastAnswer == null ? "en attente" : failed ? "Universalis ne répond pas" : "Universalis connecté", failed);
         Toggle("Afficher les prix", "Dans les infobulles des objets. Aussi avec /markettip.", Cfg.Enabled, D.Enabled, v => Cfg.Enabled = v);
-        Info("Prix en mémoire", $"{lookup.CachedCount} objets", string.IsNullOrEmpty(world)
-            ? "Les prix sont lus une fois un personnage connecté."
-            : $"Vus depuis {world}. Ils sont redemandés au bout d'une heure.");
 
         Group("Chercher moins cher");
         Choice("Ailleurs que sur son monde", $"Le prix sur {Or(world, "le monde du personnage")} est toujours affiché.",
@@ -81,8 +78,6 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
         Group("Prix");
         Choice("En ambre", "La qualité mise en valeur quand « Les deux qualités » est activé, dans l'onglet Prix.", new[] { "Prix normal", "Prix HQ" },
                Cfg.HighlightHq ? 1 : 0, 0, v => Cfg.HighlightHq = v == 1, Cfg.ShowBothQualities);
-        Group("Aperçu", "faux prix");
-        if (Drawing) Preview();
     }
 
     private void Preview()

@@ -31,7 +31,7 @@ Ventes par jour : 6,5
 - **Écart** : « -30 % » à côté du prix trouvé ailleurs.
 - **Prix anciens** : l'ancienneté passe en ambre au-delà de 3 jours.
 - **Marchand** : un conseil quand le marchand en donne autant que le marché, taxe déduite.
-- Dans les réglages, l'onglet **Prix** choisit où chercher moins cher et les quatre lignes à afficher ou non (dernière vente, ventes par jour, prix moyen, les deux qualités). L'onglet **Apparence** choisit la qualité mise en ambre. Un aperçu montre le résultat.
+- Dans les réglages, l'onglet **Prix** choisit où chercher moins cher et les quatre lignes à afficher ou non (dernière vente, ventes par jour, prix moyen, les deux qualités). L'onglet **Apparence** choisit la qualité mise en ambre. Un aperçu, dans l'onglet **Prix**, montre le résultat.
 - **Ctrl+Maj+U** en survolant un objet ouvre sa page Universalis.
 
 ## Outil

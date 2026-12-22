@@ -47,7 +47,6 @@ public sealed class PriceLookup : IDisposable
     }
 
     /// <summary>Nombre d'objets dont le prix est en mémoire.</summary>
-    public int CachedCount => cache.Count;
 
     /// <summary>Date de la dernière réponse d'Universalis, réussie ou non.</summary>
     public DateTime? LastAnswer { get; private set; }
