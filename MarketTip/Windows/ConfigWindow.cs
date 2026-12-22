@@ -35,9 +35,9 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
 
     // ------------------------------------------------------------------ Prix
 
-    // Couleur des prix mis en valeur dans l'aperçu, proche de celle du jeu.
-    private static readonly Vector4 PreviewHighlight = Tip.Amber;
-    private static readonly Vector4 PreviewWarning = Tip.Amber;
+    // Couleur des prix mis en valeur dans l'aperçu, la même que dans le jeu.
+    private static Vector4 PreviewHighlight => Tip.Notice;
+    private static Vector4 PreviewWarning => Tip.Amber;
 
     // L'objet d'exemple : racheté 40 gils par le marchand.
     private static readonly ItemContext PreviewContext = new() { VendorPrice = 40 };
@@ -75,8 +75,9 @@ internal sealed class ConfigWindow(Plugin plugin) : SettingsPanel("MarketTip", P
 
     private void Look()
     {
+        ThemeRows();
         Group("Prix");
-        Choice("En ambre", "La qualité mise en valeur quand « Les deux qualités » est activé, dans l'onglet Prix.", new[] { "Prix normal", "Prix HQ" },
+        Choice("Prix mis en valeur", "La qualité écrite en couleur quand « Les deux qualités » est activé, dans l'onglet Prix.", new[] { "Prix normal", "Prix HQ" },
                Cfg.HighlightHq ? 1 : 0, 0, v => Cfg.HighlightHq = v == 1, Cfg.ShowBothQualities);
     }
 

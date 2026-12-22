@@ -6,8 +6,13 @@ using MarketTip.Core;
 namespace MarketTip;
 
 [Serializable]
-public class Configuration : IPluginConfiguration, ITooltipOptions
+public class Configuration : IPluginConfiguration, ITooltipOptions, Windows.IThemeConfig
 {
+    // --- Thème (voir ThemeLink) ---
+    public string ThemeName { get; set; } = "Carbone";
+    public bool ThemeAlone { get; set; }
+    public long ThemeStamp { get; set; }
+
     public int Version { get; set; } = 3;
 
     /// <summary>Les prix s'affichent dans les infobulles.</summary>

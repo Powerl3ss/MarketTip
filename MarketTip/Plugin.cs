@@ -19,6 +19,7 @@ namespace MarketTip;
 
 public sealed class Plugin : IDalamudPlugin
 {
+    private readonly ThemeLink theme;
     [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
     [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
     [PluginService] internal static IClientState ClientState { get; private set; } = null!;
@@ -68,6 +69,7 @@ public sealed class Plugin : IDalamudPlugin
         Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         // Infobulles des réglages : même style que les autres plugins, avec la couleur d'accent choisie.
         Tip.Fonts.Init(PluginInterface.UiBuilder.FontAtlas);
+        theme = new ThemeLink(PluginInterface, Configuration, Configuration.Save);
 
         Universalis = new UniversalisClient();
         Lookup = new PriceLookup(Universalis);
@@ -101,6 +103,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        theme.Dispose();
         Tip.Fonts.Dispose();
         AddonLifecycle.UnregisterListener(AddonEvent.PostRequestedUpdate, new[] { "Inventory", "InventoryLarge", "InventoryExpansion" }, OnBagsUpdated);
         AddonLifecycle.UnregisterListener(AddonEvent.PreSetup, "InventoryBuddy", OnSaddlebagOpened);

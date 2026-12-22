@@ -38,9 +38,9 @@ public sealed unsafe class PriceTooltip : IDisposable
 
     // Couleurs du jeu (feuille UIColor) : mise en valeur et texte grisé.
     // Les couleurs du thème, écrites directement dans le texte du jeu.
-    private static readonly RawPayload HighlightColor = Push(Windows.Tip.Amber);
-    private static readonly RawPayload DimColor = Push(Windows.Tip.Graphite);
-    private static readonly RawPayload WarningColor = Push(Windows.Tip.Amber);
+    private static RawPayload HighlightColor => Push(Windows.Tip.Notice);
+    private static RawPayload DimColor => Push(Windows.Tip.Graphite);
+    private static RawPayload WarningColor => Push(Windows.Tip.Amber);
     private static readonly RawPayload ColorEnd = new(new Lumina.Text.SeStringBuilder().PopColor().ToArray());
 
     private static RawPayload Push(Vector4 color) => new(new Lumina.Text.SeStringBuilder().PushColorRgba(color).ToArray());
